@@ -1,0 +1,27 @@
+# Gradle caches and build outputs
+.gradle/
+build/
+bin/
+run/
+
+# IDE / editor files
+*.iml
+.idea/
+.vscode/
+out/
+
+# Local dependencies downloaded during builds
+libs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs and crash reports
+logs/
+**/logs/
+**/crash-reports/
+*.log
+
+# Local config outputs
+config/

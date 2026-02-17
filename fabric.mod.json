@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "craftos",
+  "version": "${version}",
+  "name": "CraftOS",
+  "description": "An in-game operating system for Minecraft that unifies mods, worlds, files, logs, diagnostics, and automation in one interface.",
+  "icon": "assets/craftos/logo.png",
+  "authors": ["holdenthomas"],
+  "contact": {
+    "sources": "https://github.com/holdenthomas/craftos"
+  },
+  "license": "All Rights Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "com.craftos.CraftOSMod"
+    ],
+    "client": [
+      "com.craftos.CraftOSClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.7",
+    "minecraft": "${minecraft_dependency}",
+    "fabric-api": "*",
+    "java": ">=21"
+  }
+}
