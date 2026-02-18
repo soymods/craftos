@@ -22,6 +22,7 @@ public final class CraftOSMainMenuButton extends ButtonWidget {
     private static final int EDGE_DARK = 0xFF000000;
     private static final String OPEN_DESKTOP_KEY = "gui.craftos.open_desktop";
     private static final String OPEN_DESKTOP_FALLBACK = "Open CraftOS";
+    private float hoverEmphasis;
 
     public CraftOSMainMenuButton(int x, int y, int size, PressAction pressAction) {
         super(x, y, size, size, TextCompatibilityBridge.empty(), pressAction, DEFAULT_NARRATION_SUPPLIER);
@@ -47,13 +48,16 @@ public final class CraftOSMainMenuButton extends ButtonWidget {
         this.setTooltip(Tooltip.of(resolveOpenDesktopText()));
 
         boolean hovered = this.isHovered();
-        int baseFill = !this.active ? BUTTON_DISABLED : (hovered ? BUTTON_HOVER : BUTTON_FILL);
-        int fill = applyAlpha(baseFill, this.alpha);
-        int borderTop = applyAlpha(EDGE_LIGHT, this.alpha);
-        int borderBottom = applyAlpha(EDGE_DARK, this.alpha);
+        this.hoverEmphasis = UiAnimationHelper.approach(this.hoverEmphasis, hovered && this.active ? 1.0f : 0.0f, hovered ? 0.24f : 0.17f);
+        int animatedFill = UiStyleHelper.lerpColor(BUTTON_FILL, BUTTON_HOVER, this.hoverEmphasis);
+        int baseFill = !this.active ? BUTTON_DISABLED : animatedFill;
+        int fill = UiStyleHelper.scaleAlphaCeil(baseFill, this.alpha);
+        int borderTopBase = UiStyleHelper.lerpColor(EDGE_LIGHT, 0xFF5A6276, this.hoverEmphasis * 0.65f);
+        int borderTop = UiStyleHelper.scaleAlphaCeil(borderTopBase, this.alpha);
+        int borderBottom = UiStyleHelper.scaleAlphaCeil(EDGE_DARK, this.alpha);
 
         context.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, fill);
-        drawFrame(context, borderTop, borderBottom);
+        UiStyleHelper.drawFrame(context, this.getX(), this.getY(), this.width, this.height, borderTop, borderBottom);
 
         int iconSize = this.width - ICON_PADDING * 2;
         int iconX = this.getX() + ICON_PADDING;
@@ -66,23 +70,6 @@ public final class CraftOSMainMenuButton extends ButtonWidget {
         }
         int tint = (alphaComponent << 24) | rgb;
         GuiTextureRenderer.drawIcon(context, ICON_TEXTURE, iconX, iconY, iconSize, tint);
-    }
-
-    private void drawFrame(DrawContext context, int borderTop, int borderBottom) {
-        int x = this.getX();
-        int y = this.getY();
-        int w = this.width;
-        int h = this.height;
-        context.fill(x, y, x + w, y + 1, borderTop);
-        context.fill(x, y, x + 1, y + h, borderTop);
-        context.fill(x, y + h - 1, x + w, y + h, borderBottom);
-        context.fill(x + w - 1, y, x + w, y + h, borderBottom);
-    }
-
-    private static int applyAlpha(int color, float alphaMultiplier) {
-        int alpha = (color >>> 24) & 0xFF;
-        int scaledAlpha = MathHelper.ceil(alpha * Math.max(0.0f, Math.min(1.0f, alphaMultiplier)));
-        return (scaledAlpha << 24) | (color & 0x00FFFFFF);
     }
 
     private static MutableText resolveOpenDesktopText() {
